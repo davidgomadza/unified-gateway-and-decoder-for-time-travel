@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unified Neural-Temporal-Planetary Gateway</title>
+    <style>
+        :root {
+            --primary: #00ff88;
+            --secondary: #0f3460;
+            --dark: #1a1a2e;
+            --darker: #16213e;
+            --terminal-bg: #001122;
+            --blue-light: #e6f0ff;
+            --blue-main: #0052cc;
+            --blue-dark: #003366;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, var(--dark) 0%, var(--darker) 50%, var(--secondary) 100%);
+            color: var(--primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(0, 255, 136, 0.1);
+            border: 2px solid var(--primary);
+            border-radius: 10px;
+            text-shadow: 0 0 10px var(--primary);
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.8;
+        }
+        
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .tab-btn {
+            background: rgba(0, 40, 80, 0.8);
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 10px 20px;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+        
+        .tab-btn:hover, .tab-btn.active {
+            background: var(--primary);
+            color: #000;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .panel {
+            background: rgba(0, 40, 80, 0.8);
+            border: 1px solid var(--primary);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .panel h2 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-size: 18px;
+            text-transform: uppercase;
+        }
+        
+        /* Reuse brain codec styles */
+        .cnb-visualizer {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+            border: 2px dashed var(--primary);
+            margin: 15px 0;
+            position: relative;
+            background: radial-gradient(circle at center, rgba(0, 255, 136, 0.1), transparent);
+        }
+        
+        .cnb-bridge {
+            width: 120px;
+            height: 80px;
+            border: 3px solid var(--primary);
+            border-radius: 10px;
+            position: relative;
+            animation: pulse 2s infinite;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        
+        .nerve-line {
+            position: absolute;
+            width: 2px;
+            height: 60px;
+            background: linear-gradient(to bottom, var(--primary), transparent);
+            animation: nerve-signal 1.5s infinite;
+        }
+        
+        .nerve-line:nth-child(2) { left: 20px; animation-delay: 0.2s; }
+        .nerve-line:nth-child(3) { right: 20px; animation-delay: 0.4s; }
+        .nerve-line:nth-child(4) { left: 60px; animation-delay: 0.6s; }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 0.7; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.05); }
+        }
+        
+        @keyframes nerve-signal {
+            0% { height: 0; }
+            50% { height: 60px; }
+            100% { height: 0; }
+        }
+        
+        .codec-input {
+            width: 100%;
+            background: #000;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+            padding: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+        }
+        
+        .codec-btn {
+            background: linear-gradient(45deg, var(--primary), #00cc66);
+            color: #000;
+            border: none;
+            padding: 10px 15px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 5px;
+            font-family: 'Courier New', monospace;
+            border-radius: 5px;
+        }
+        
+        .codec-btn:hover {
+            background: linear-gradient(45deg, #00cc66, #00aa44);
+        }
+        
+        .terminal {
+            background: #000;
+            color: var(--primary);
+            padding: 15px;
+            font-size: 12px;
+            height: 300px;
+            overflow-y: auto;
+            border: 1px solid var(--primary);
+            margin-bottom: 10px;
+            border-radius: 5px;
+        }
+        
+        /* Travel Gateway Styles (white-blue inside panels) */
+        .travel-panel {
+            background: white !important;
+            color: var(--blue-dark) !important;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
+            border-radius: 12px;
+            padding: 20px;
+        }
+        
+        .travel-panel h2 {
+            color: var(--blue-main) !important;
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+        
+        .travel-input-group {
+            margin-bottom: 18px;
+        }
+        
+        .travel-input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--blue-dark);
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .travel-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #cce6ff;
+            border-radius: 8px;
+            font-size: 15px;
+            background: white;
+        }
+        
+        .travel-btn {
+            background: linear-gradient(90deg, var(--blue-main), #003d99);
+            color: white;
+            border: none;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 15px;
+            box-shadow: 0 4px 12px rgba(0, 82, 204, 0.3);
+        }
+        
+        .travel-btn:hover {
+            background: linear-gradient(90deg, #0044a3, #003377);
+        }
+        
+        .response-box {
+            background: #f0f8ff;
+            border: 1px solid #cce6ff;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .payment-note {
+            background: #fff8e1;
+            border-left: 4px solid #ffc107;
+            padding: 12px;
+            margin: 15px 0;
+            font-size: 14px;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .coordinates {
+            background: #e6f7ff;
+            padding: 12px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            margin: 15px 0;
+            word-break: break-all;
+        }
+        
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .warning {
+            background: #ff4444;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>UNIFIED NEURAL-TEMPORAL-PLANETARY GATEWAY</h1>
+            <p>Controlled by Thought • Based on David Gomadza’s Complete Brain Decoding System</p>
+            <p>Link: <a href="https://github.com/davidgomadza/complete-brain-decoding-codec-system" target="_blank" style="color:#00ffcc;">github.com/davidgomadza/complete-brain-decoding-codec-system</a></p>
+        </div>
+        
+        <div class="warning">
+            ⚠️ CALIBRATION REQUIRED: Say silently "My voice is my password" to activate neural control.
+        </div>
+        
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="cnb">CNB System</button>
+            <button class="tab-btn" data-tab="aanic">AANIC Codec</button>
+            <button class="tab-btn" data-tab="seven-forms">7 Forms</button>
+            <button class="tab-btn" data-tab="motor-codec">Motor Codec</button>
+            <button class="tab-btn" data-tab="resonance">Resonance</button>
+            <button class="tab-btn" data-tab="travel">Time & Mars Gateway</button>
+        </div>
+        
+        <!-- CNB System Tab (your original content) -->
+        <div class="tab-content active" id="cnb">
+            <!-- Your existing CNB content here -->
+            <div class="main-grid">
+                <div class="panel">
+                    <h2>Central Nerve Bridge Visualizer</h2>
+                    <div class="cnb-visualizer">
+                        <div class="cnb-bridge">
+                            CNB ACTIVE
+                            <div class="nerve-line"></div>
+                            <div class="nerve-line"></div>
+                            <div class="nerve-line"></div>
+                            <div class="nerve-line"></div>
+                        </div>
+                    </div>
+                    <input type="text" class="codec-input" id="cnbInput" placeholder="Enter thought pattern for CNB processing...">
+                    <button class="codec-btn" onclick="processCNBSignal()">PROCESS CNB</button>
+                    <button class="codec-btn" onclick="convertToCodec()">CONVERT CODEC</button>
+                </div>
+                
+                <div class="panel">
+                    <h2>Wearable Brain Books Library</h2>
+                    <div class="wearable-books" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px;">
+                        <div class="book-item" onclick="selectBook('thoughts-to-audio', this)" style="background: linear-gradient(135deg, #003366, #004488); border: 2px solid var(--primary); border-radius: 8px; padding: 10px; cursor: pointer; text-align: center;">
+                            <div>Thoughts to Audio</div>
+                            <div style="font-size: 10px;">Code: 76854</div>
+                        </div>
+                        <div class="book-item" onclick="selectBook('brain-decoder', this)" style="background: linear-gradient(135deg, #003366, #004488); border: 2px solid var(--primary); border-radius: 8px; padding: 10px; cursor: pointer; text-align: center;">
+                            <div>Brain Decoder</div>
+                            <div style="font-size: 10px;">Code: 789838</div>
+                        </div>
+                        <div class="book-item" onclick="selectBook('neural-interface', this)" style="background: linear-gradient(135deg, #003366, #004488); border: 2px solid var(--primary); border-radius: 8px; padding: 10px; cursor: pointer; text-align: center;">
+                            <div>Neural Interface</div>
+                            <div style="font-size: 10px;">Code: 867838692</div>
+                        </div>
+                        <div class="book-item" onclick="selectBook('cnb-protocols', this)" style="background: linear-gradient(135deg, #003366, #004488); border: 2px solid var(--primary); border-radius: 8px; padding: 10px; cursor: pointer; text-align: center;">
+                            <div>CNB Protocols</div>
+                            <div style="font-size: 10px;">Code: 888800</div>
+                        </div>
+                    </div>
+                    <button class="codec-btn" onclick="uploadBrainBook()">UPLOAD TO CNB</button>
+                    <button class="codec-btn" onclick="embedNeuralData()">EMBED NEURAL</button>
+                </div>
+            </div>
+            
+            <div class="panel">
+                <h2>CNB Signal Processing Terminal</h2>
+                <div class="terminal" id="cnbTerminal">
+                    > CNB Interface initialized...<br>
+                    > Searching for Central Nerve Bridge convergence point...<br>
+                    > WARNING: CNB location not found in standard anatomy<br>
+                    > Switching to theoretical processing mode...<br>
+                    > Ready for signal conversion<br>
+                </div>
+            </div>
+            
+            <div class="main-grid">
+                <div class="panel">
+                    <h2>Brain Command Converter</h2>
+                    <div class="brain-commands" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 6px;">
+                        <div class="brain-cmd" onclick="executeCommand('read-thoughts')" style="background: #004466; border: 1px solid var(--primary); color: var(--primary); padding: 6px; font-size: 11px; cursor: pointer; text-align: center; border-radius: 5px;">READ THOUGHTS</div>
+                        <div class="brain-cmd" onclick="executeCommand('decode-emotions')" style="background: #004466; border: 1px solid var(--primary); color: var(--primary); padding: 6px; font-size: 11px; cursor: pointer; text-align: center; border-radius: 5px;">DECODE EMOTIONS</div>
+                        <div class="brain-cmd" onclick="executeCommand('extract-memories')" style="background: #004466; border: 1px solid var(--primary); color: var(--primary); padding: 6px; font-size: 11px; cursor: pointer; text-align: center; border-radius: 5px;">EXTRACT MEMORY</div>
+                        <div class="brain-cmd" onclick="executeCommand('upload-knowledge')" style="background: #004466; border: 1px solid var(--primary); color: var(--primary); padding: 6px; font-size: 11px; cursor: pointer; text-align: center; border-radius: 5px;">UPLOAD KNOWLEDGE</div>
+                        <div class="brain-cmd" onclick="executeCommand('neural-sync')" style="background: #004466; border: 1px solid var(--primary); color: var(--primary); padding: 6px; font-size: 11px; cursor: pointer; text-align: center; border-radius: 5px;">NEURAL SYNC</div>
+                        <div class="brain-cmd" onclick="executeCommand('thought-stream')" style="background: #004466; border: 1px solid var(--primary); color: var(--primary); padding: 6px; font-size: 11px; cursor: pointer; text-align: center; border-radius: 5px;">THOUGHT STREAM</div>
+                    </div>
+                    <div class="conversion-display" id="conversionDisplay" style="background: var(--terminal-bg); border: 1px solid var(--primary); padding: 12px; margin: 10px 0; border-radius: 5px; min-height: 60px;">
+                        Conversion Result: Awaiting CNB signal processing...
+                    </div>
+                </div>
+                
+                <div class="panel">
+                    <h2>CNB Conversion Algorithms</h2>
+                    <div class="algorithm-display" id="algorithmDisplay" style="background: #000; color: var(--primary); padding: 12px; font-size: 10px; height: 300px; overflow-y: auto; border: 1px solid var(--primary); border-radius: 5px;">
+                        // CNB THEORETICAL CONVERSION CODEC<br>
+                        // WARNING: Based on unverified anatomical claims<br><br>
+                        class CNBConverter {<br>
+                        &nbsp;&nbsp;constructor() {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;this.nerveBridge = null; // Theoretical construct<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;this.signalBuffer = [];<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;this.conversionMatrix = this.initMatrix();<br>
+                        &nbsp;&nbsp;}<br><br>
+                        &nbsp;&nbsp;initMatrix() {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;// Hypothetical nerve convergence mapping<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;return {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'thought': [0.2, 0.8, 0.6, 0.3],<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'emotion': [0.7, 0.1, 0.9, 0.4],<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'memory': [0.3, 0.6, 0.2, 0.8]<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;};<br>
+                        &nbsp;&nbsp;}<br><br>
+                        &nbsp;&nbsp;processCNBSignal(input) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;// Theoretical signal processing<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;if (!this.validateCNB()) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return "CNB_ERROR: Bridge not found";<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;return this.convertToCodec(input);<br>
+                        &nbsp;&nbsp;}<br><br>
+                        &nbsp;&nbsp;convertToCodec(signal) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;// Simulated conversion process<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;const encoded = this.encodeNeural(signal);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;return this.formatOutput(encoded);<br>
+                        &nbsp;&nbsp;}<br>
+                        }<br>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- AANIC Codec Tab -->
+        <div class="tab-content" id="aanic">
+            <div class="panel">
+                <h2>AANIC (Advanced Artificial Neural Interface Codec)</h2>
+                <p>The AANIC system translates between brain signals and digital representations using the 7 forms of communication.</p>
+                
+                <div class="main-grid">
+                    <div class="panel">
+                        <h3>Input/Output</h3>
+                        <input type="text" class="codec-input" id="aanicInput" placeholder="Enter thought or digital signal...">
+                        <button class="codec-btn" onclick="encodeAANIC()">Encode (Brain → Digital)</button>
+                        <button class="codec-btn" onclick="decodeAANIC()">Decode (Digital → Brain)</button>
+                        <div class="terminal" id="aanicTerminal" style="height: 200px;">
+                            > AANIC System Ready<br>
+                            > Select input type and press encode/decode<br>
+                        </div>
+                    </div>
+                    
+                    <div class="panel">
+                        <h3>AANIC Configuration</h3>
+                        <div style="margin-bottom: 15px;">
+                            <label>Signal Type:</label>
+                            <select id="signalType" class="codec-input">
+                                <option value="thought">Thought</option>
+                                <option value="emotion">Emotion</option>
+                                <option value="memory">Memory</option>
+                                <option value="sensory">Sensory Input</option>
+                            </select>
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <label>Frequency Band:</label>
+                            <select id="frequencyBand" class="codec-input">
+                                <option value="alpha">Alpha (8-12Hz)</option>
+                                <option value="beta">Beta (12-30Hz)</option>
+                                <option value="gamma">Gamma (30-100Hz)</option>
+                                <option value="theta">Theta (4-8Hz)</option>
+                                <option value="delta">Delta (0.5-4Hz)</option>
+                            </select>
+                        </div>
+                        <button class="codec-btn" onclick="calibrateAANIC()">Calibrate AANIC</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 7 Forms of Communication Tab -->
+        <div class="tab-content" id="seven-forms">
+            <div class="panel">
+                <h2>The 7 Forms of Communication</h2>
+                <p>Based on David Gomadza's research, every word has seven forms of expression in the brain's language system.</p>
+                
+                <div class="seven-forms" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-top: 20px;">
+                    <div class="form-card" style="background: rgba(0, 60, 120, 0.5); border: 1px solid var(--primary); padding: 15px; border-radius: 8px;">
+                        <h3 style="color: var(--primary); margin-bottom: 10px;">Form 1: Electromagnetic</h3>
+                        <p>Raw brainwave patterns emitted from the exit point</p>
+                        <div class="codec-btn" onclick="showFormExample(1)" style="margin-top: 10px;">Example</div>
+                    </div>
+                    <div class="form-card" style="background: rgba(0, 60, 120, 0.5); border: 1px solid var(--primary); padding: 15px; border-radius: 8px;">
+                        <h3 style="color: var(--primary); margin-bottom: 10px;">Form 2: Binary Deconstruction</h3>
+                        <p>Thoughts broken down into binary components</p>
+                        <div class="codec-btn" onclick="showFormExample(2)" style="margin-top: 10px;">Example</div>
+                    </div>
+                    <div class="form-card" style="background: rgba(0, 60, 120, 0.5); border: 1px solid var(--primary); padding: 15px; border-radius: 8px;">
+                        <h3 style="color: var(--primary); margin-bottom: 10px;">Form 3: Skeletal Template</h3>
+                        <p>Residual word patterns left in the mouth</p>
+                        <div class="codec-btn" onclick="showFormExample(3)" style="margin-top: 10px;">Example</div>
+                    </div>
+                    <div class="form-card" style="background: rgba(0, 60, 120, 0.5); border: 1px solid var(--primary); padding: 15px; border-radius: 8px;">
+                        <h3 style="color: var(--primary); margin-bottom: 10px;">Form 4: Resonance Frequency</h3>
+                        <p>Unique vibrational signature of each thought</p>
+                        <div class="codec-btn" onclick="showFormExample(4)" style="margin-top: 10px;">Example</div>
+                    </div>
+                    <div class="form-card" style="background: rgba(0, 60, 120, 0.5); border: 1px solid var(--primary); padding: 15px; border-radius: 8px;">
+                        <h3 style="color: var(--primary); margin-bottom: 10px;">Form 5: Emotional Signature</h3>
+                        <p>Emotional context embedded in the thought</p>
+                        <div class="codec-btn" onclick="showFormExample(5)" style="margin-top: 10px;">Example</div>
+                    </div>
+                    <div class="form-card" style="background: rgba(0, 60, 120, 0.5); border: 1px solid var(--primary); padding: 15px; border-radius: 8px;">
+                        <h3 style="color: var(--primary); margin-bottom: 10px;">Form 6: Temporal Echo</h3>
+                        <p>Time-based reflection of the thought process</p>
+                        <div class="codec-btn" onclick="showFormExample(6)" style="margin-top: 10px;">Example</div>
+                    </div>
+                    <div class="form-card" style="background: rgba(0, 60, 120, 0.5); border: 1px solid var(--primary); padding: 15px; border-radius: 8px;">
+                        <h3 style="color: var(--primary); margin-bottom: 10px;">Form 7: Universal Template</h3>
+                        <p>The core meaning transcending language barriers</p>
+                        <div class="codec-btn" onclick="showFormExample(7)" style="margin-top: 10px;">Example</div>
+                    </div>
+                </div>
+                
+                <div class="terminal" id="formsTerminal" style="margin-top: 20px; height: 200px;">
+                    > Select a form to see examples and details<br>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Motor Neuron Codec Tab -->
+        <div class="tab-content" id="motor-codec">
+            <div class="panel">
+                <h2>Motor Neuron Codec</h2>
+                <p>Translate thoughts into motor commands using the Central Nerve Bridge</p>
+                
+                <div class="main-grid">
+                    <div class="panel">
+                        <h3>Thought Input</h3>
+                        <input type="text" class="codec-input" id="motorThought" placeholder="Enter a thought (e.g., 'lift', 'walk')">
+                        <button class="codec-btn" onclick="processMotorThought()">Execute Thought</button>
+                        
+                        <h3 style="margin-top: 20px;">Available Actions</h3>
+                        <div class="brain-commands" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 6px;">
+                            <div class="brain-cmd" onclick="setMotorThought('lift')" style="background: #004466; border: 1px solid var(--primary); color: var(--primary); padding: 6px; font-size: 11px; cursor: pointer; text-align: center; border-radius: 5px;">LIFT</div>
+                            <div class="brain-cmd" onclick="setMotorThought('walk')" style="background: #004466; border: 1px solid var(--primary); color: var(--primary); padding: 6px; font-size: 11px; cursor: pointer; text-align: center; border-radius: 5px;">WALK</div>
+                            <div class="brain-cmd" onclick="setMotorThought('talk')" style="background: #004466; border: 1px solid var(--primary); color: var(--primary); padding: 6px; font-size: 11px; cursor: pointer; text-align: center; border-radius: 5px;">TALK</div>
+                            <div class="brain-cmd" onclick="setMotorThought('eat')" style="background: #004466; border: 1px solid var(--primary); color: var(--primary); padding: 6px; font-size: 11px; cursor: pointer; text-align: center; border-radius: 5px;">EAT</div>
+                            <div class="brain-cmd" onclick="setMotorThought('run')" style="background: #004466; border: 1px solid var(--primary); color: var(--primary); padding: 6px; font-size: 11px; cursor: pointer; text-align: center; border-radius: 5px;">RUN</div>
+                            <div class="brain-cmd" onclick="setMotorThought('anger')" style="background: #004466; border: 1px solid var(--primary); color: var(--primary); padding: 6px; font-size: 11px; cursor: pointer; text-align: center; border-radius: 5px;">ANGER</div>
+                        </div>
+                    </div>
+                    
+                    <div class="panel">
+                        <h3>Motor Output</h3>
+                        <div class="conversion-display" id="motorOutput" style="background: var(--terminal-bg); border: 1px solid var(--primary); padding: 12px; margin: 10px 0; border-radius: 5px; min-height: 60px;">
+                            Motor output will appear here...
+                        </div>
+                        <div class="terminal" id="motorLog" style="height: 200px; margin-top: 15px;">
+                            > Motor Neuron Codec Ready<br>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Resonance Frequency Tab -->
+        <div class="tab-content" id="resonance">
+            <div class="panel">
+                <h2>Resonance Frequency Calibration</h2>
+                <p>Adjust your resonance frequency to match target beings or concepts</p>
+                
+                <div class="resonance-indicator" style="height: 20px; background: linear-gradient(90deg, #000, #f00, #ff0, #0f0); border-radius: 10px; margin-bottom: 10px; position: relative;">
+                    <div class="resonance-pointer" id="resonancePointer" style="position: absolute; width: 10px; height: 30px; background: var(--primary); top: -5px; left: 50%; border-radius: 3px; transition: left 0.5s ease;"></div>
+                </div>
+                
+                <input type="range" class="frequency-slider" id="frequencySlider" min="0" max="100" value="50" style="width: 100%; margin: 15px 0;">
+                <div style="display: flex; justify-content: space-between; font-size: 12px;">
+                    <span>Low Frequency</span>
+                    <span>High Frequency</span>
+                </div>
+                
+                <div style="margin-top: 20px;">
+                    <h3>Frequency Presets</h3>
+                    <div class="brain-commands" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px;">
+                        <div class="brain-cmd" onclick="setFrequency(20)" style="background: #004466; border: 1px solid var(--primary); color: var(--primary); padding: 8px; font-size: 11px; cursor: pointer; text-align: center; border-radius: 5px;">Human Standard</div>
+                        <div class="brain-cmd" onclick="setFrequency(35)" style="background: #004466; border: 1px solid var(--primary); color: var(--primary); padding: 8px; font-size: 11px; cursor: pointer; text-align: center; border-radius: 5px;">Angel/Divine</div>
+                        <div class="brain-cmd" onclick="setFrequency(60)" style="background: #004466; border: 1px solid var(--primary); color: var(--primary); padding: 8px; font-size: 11px; cursor: pointer; text-align: center; border-radius: 5px;">Reptilian</div>
+                        <div class="brain-cmd" onclick="setFrequency(75)" style="background: #004466; border: 1px solid var(--primary); color: var(--primary); padding: 8px; font-size: 11px; cursor: pointer; text-align: center; border-radius: 5px;">Extraterrestrial</div>
+                        <div class="brain-cmd" onclick="setFrequency(90)" style="background: #004466; border: 1px solid var(--primary); color: var(--primary); padding: 8px; font-size: 11px; cursor: pointer; text-align: center; border-radius: 5px;">Interdimensional</div>
+                    </div>
+                </div>
+                
+                <div class="terminal" id="frequencyTerminal" style="height: 200px; margin-top: 20px;">
+                    > Resonance frequency system initialized<br>
+                    > Current frequency: 50 (Neutral)<br>
+                </div>
+                
+                <button class="codec-btn" style="margin-top: 15px;" onclick="initiateConnection()">Initiate Connection</button>
+            </div>
+        </div>
+        
+        <!-- TRAVEL GATEWAY TAB -->
+        <div class="tab-content" id="travel">
+            <div class="travel-panel">
+                <h2>Time & Mars Gateway</h2>
+                
+                <div class="coordinates">
+                    <strong>Coordinates:</strong> 000777777777777777777777777777777777777777777777777789000086789028486789028678902888678902841867890286<br>
+                    <strong>Position:</strong> 0.382867800018678 | 0.00000086789028678980
+                </div>
+                
+                <div class="main-grid">
+                    <div>
+                        <div class="travel-input-group">
+                            <label for="travel-mode">Travel Mode</label>
+                            <select id="travel-mode" class="travel-input">
+                                <option value="time">Time Travel (±79 Billion Years)</option>
+                                <option value="mars">Mars Gate</option>
+                            </select>
+                        </div>
+                        
+                        <div id="time-fields">
+                            <div class="travel-input-group">
+                                <label for="departure-year">Departure Year</label>
+                                <input type="number" id="departure-year" class="travel-input" value="2025" min="-78902867890" max="7890867890">
+                            </div>
+                            <div class="travel-input-group">
+                                <label for="arrival-year">Arrival Year</label>
+                                <input type="number" id="arrival-year" class="travel-input" value="2025" min="-78902867890" max="7890867890">
+                            </div>
+                            <div class="travel-input-group">
+                                <label for="exact-datetime">Exact Date & Time (UTC)</label>
+                                <input type="datetime-local" id="exact-datetime" class="travel-input" value="2025-10-31T12:00">
+                            </div>
+                        </div>
+                        
+                        <div id="mars-fields" style="display:none;">
+                            <div class="travel-input-group">
+                                <label for="mars-zone">Mars Landing Zone</label>
+                                <select id="mars-zone" class="travel-input">
+                                    <option value="valles_marineris">Valles Marineris</option>
+                                    <option value="olympus_mons">Olympus Mons</option>
+                                    <option value="jezero_crater">Jezero Crater</option>
+                                    <option value="hellas_planitia">Hellas Planitia</option>
+                                </select>
+                            </div>
+                            <div class="travel-input-group">
+                                <label for="mars-date">Departure Date</label>
+                                <input type="date" id="mars-date" class="travel-input" value="2025-10-31">
+                            </div>
+                            <div class="travel-input-group">
+                                <label for="passenger-name">Passenger Name</label>
+                                <input type="text" id="passenger-name" class="travel-input" placeholder="Your name">
+                            </div>
+                        </div>
+                        
+                        <div class="payment-note">
+                            <strong>Activation Fee:</strong> 8 BTC (AGT/BTCGT) or US$100<br>
+                            <em>Neural authentication via CNB required for authorization.</em>
+                        </div>
+                        
+                        <button class="travel-btn" id="travel-submit">ACTIVATE GATEWAY</button>
+                    </div>
+                    
+                    <div>
+                        <div class="panel" style="background: #f8fbff; color: var(--blue-dark); font-family: 'Segoe UI', sans-serif;">
+                            <h3 style="color: var(--blue-main); margin-bottom: 15px;">Special Protocols</h3>
+                            <ul style="padding-left: 20px; line-height: 1.6;">
+                                <li>Default time travel: <strong>12 seconds in the past</strong> (unless user is <code>davidgomadza</code>)</li>
+                                <li>Extended temporal navigation requires David Gomadza authorization</li>
+                                <li>All commands processed via thought after CNB calibration</li>
+                                <li>Say silently: <em>“My voice is my password”</em> to enable neural control</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="response-box" id="travel-response">
+                            <!-- Response will appear here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ====== TAB NAVIGATION ======
+        document.querySelectorAll('.tab-btn').forEach(button => {
+            button.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                button.classList.add('active');
+                document.getElementById(button.dataset.tab).classList.add('active');
+            });
+        });
+        
+        // ====== BRAIN CODEC FUNCTIONS (from your original) ======
+        let selectedBook = null;
+        let cnbLog = [];
+        
+        function logToCNB(message) {
+            const terminal = document.getElementById('cnbTerminal');
+            const timestamp = new Date().toLocaleTimeString();
+            cnbLog.push(`[${timestamp}] ${message}`);
+            terminal.innerHTML = cnbLog.slice(-15).join('<br>') + '<br>';
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+        
+        function processCNBSignal() {
+            const input = document.getElementById('cnbInput').value.trim();
+            if (!input) {
+                logToCNB('ERROR: No input signal provided');
+                return;
+            }
+            logToCNB(`Processing CNB signal: "${input}"`);
+            setTimeout(() => {
+                logToCNB('WARNING: CNB anatomical structure not located');
+                logToCNB('Switching to theoretical processing mode');
+                document.getElementById('conversionDisplay').textContent = `Theoretical conversion of "${input}" complete`;
+            }, 2000);
+        }
+        
+        function convertToCodec() {
+            const input = document.getElementById('cnbInput').value.trim();
+            if (!input) {
+                logToCNB('ERROR: No signal to convert');
+                return;
+            }
+            logToCNB('Initiating codec conversion...');
+            setTimeout(() => {
+                const baseCode = input.split('').map(c => c.charCodeAt(0)).join('');
+                const codec = `CNB_${baseCode.substring(0, 8)}_${Date.now().toString().slice(-6)}`;
+                logToCNB(`Codec generated: ${codec}`);
+                document.getElementById('conversionDisplay').textContent = `Codec: ${codec} | Status: Theoretical`;
+            }, 1500);
+        }
+        
+        function selectBook(bookId, element) {
+            document.querySelectorAll('.book-item').forEach(item => item.classList.remove('active'));
+            element.classList.add('active');
+            selectedBook = bookId;
+            logToCNB(`Selected wearable brain book: ${bookId}`);
+        }
+        
+        function uploadBrainBook() {
+            if (!selectedBook) {
+                logToCNB('ERROR: No brain book selected');
+                return;
+            }
+            logToCNB(`Uploading brain book: ${selectedBook} to CNB interface`);
+            setTimeout(() => {
+                logToCNB('Upload complete - Data integrated into CNB matrix');
+            }, 2000);
+        }
+        
+        function embedNeuralData() {
+            if (!selectedBook) {
+                logToCNB('ERROR: No brain book selected for embedding');
+                return;
+            }
+            logToCNB('Embedding neural data patterns...');
+            setTimeout(() => {
+                logToCNB('Neural embedding complete');
+            }, 1800);
+        }
+        
+        function executeCommand(command) {
+            logToCNB(`Executing brain command: ${command}`);
+            const responses = {
+                'read-thoughts': 'Scanning for thought patterns... No CNB detected',
+                'decode-emotions': 'Emotional pattern analysis initiated',
+                'extract-memories': 'Memory extraction requires valid CNB connection',
+                'upload-knowledge': 'Knowledge upload to theoretical CNB initiated',
+                'neural-sync': 'Attempting neural synchronization...',
+                'thought-stream': 'Thought stream monitoring activated'
+            };
+            setTimeout(() => {
+                logToCNB(responses[command] || 'Command processed');
+                document.getElementById('conversionDisplay').textContent = `Command: ${command} | Status: Simulated`;
+            }, 1000);
+        }
+        
+        function encodeAANIC() {
+            const input = document.getElementById('aanicInput').value.trim();
+            const terminal = document.getElementById('aanicTerminal');
+            if (!input) {
+                terminal.innerHTML += '> ERROR: No input provided<br>';
+                return;
+            }
+            terminal.innerHTML += `> Encoding signal: "${input}"<br>`;
+            setTimeout(() => {
+                const encoded = btoa(input).slice(0, 20);
+                terminal.innerHTML += `> Encoded output: AANIC_${encoded}<br>`;
+                terminal.scrollTop = terminal.scrollHeight;
+            }, 1500);
+        }
+        
+        function decodeAANIC() {
+            const input = document.getElementById('aanicInput').value.trim();
+            const terminal = document.getElementById('aanicTerminal');
+            if (!input) {
+                terminal.innerHTML += '> ERROR: No input provided<br>';
+                return;
+            }
+            terminal.innerHTML += `> Decoding: "${input}"<br>`;
+            setTimeout(() => {
+                let decoded = input.startsWith('AANIC_') ? atob(input.replace('AANIC_', '')) : 'Thought: [' + input.split('').reverse().join('') + ']';
+                terminal.innerHTML += `> Decoded: ${decoded}<br>`;
+                terminal.scrollTop = terminal.scrollHeight;
+            }, 1500);
+        }
+        
+        function calibrateAANIC() {
+            const terminal = document.getElementById('aanicTerminal');
+            terminal.innerHTML += '> Calibrating AANIC...<br>';
+            setTimeout(() => {
+                terminal.innerHTML += '> Calibration complete.<br>';
+                terminal.scrollTop = terminal.scrollHeight;
+            }, 2000);
+        }
+        
+        function showFormExample(formNumber) {
+            const terminal = document.getElementById('formsTerminal');
+            const examples = [
+                "",
+                "> Form 1 Example: EEG pattern 010101110101 (Binary representation of neural activity)<br>",
+                "> Form 2 Example: 'Hello' → H:01001000, e:01100101, l:01101100, l:01101100, o:01101111<br>",
+                "> Form 3 Example: Tongue position when forming 'water'<br>",
+                "> Form 4 Example: 432Hz resonance for healing thoughts<br>",
+                "> Form 5 Example: Word 'love' carrying emotional signature<br>",
+                "> Form 6 Example: Memory of 'fire' with temporal signature<br>",
+                "> Form 7 Example: Universal concept of 'mother'<br>"
+            ];
+            terminal.innerHTML = examples[formNumber] + "> This form represents one of the seven ways the brain processes communication<br>";
+        }
+        
+        const motorCodec = {
+            action_to_nerve: {"lift":"hands","walk":"legs","talk":"lips","eat":"mouth","run":"fast legs","anger":"jaws"},
+            nerve_codes: {"hands":"IMP_HANDS_001","legs":"IMP_LEGS_002","lips":"IMP_LIPS_003","mouth":"IMP_MOUTH_004","fast legs":"IMP_LEGS_FAST_005","jaws":"IMP_JAWS_008"}
+        };
+        
+        function setMotorThought(thought) {
+            document.getElementById('motorThought').value = thought;
+        }
+        
+        function processMotorThought() {
+            const thought = document.getElementById('motorThought').value.trim();
+            if (!thought) return;
+            const action = thought.toLowerCase();
+            const nerve = motorCodec.action_to_nerve[action] || "UNKNOWN_ACTION";
+            const nerveCode = motorCodec.nerve_codes[nerve] || "UNKNOWN_NERVE";
+            document.getElementById('motorOutput').textContent = `🚀 Executing Motor Command: ${nerveCode}`;
+            const log = document.getElementById('motorLog');
+            log.innerHTML += `[${new Date().toLocaleTimeString()}] Processing: "${thought}" → ${nerveCode}<br>`;
+            log.scrollTop = log.scrollHeight;
+        }
+        
+        function setFrequency(value) {
+            document.getElementById('frequencySlider').value = value;
+            document.getElementById('resonancePointer').style.left = `${value}%`;
+            const terminal = document.getElementById('frequencyTerminal');
+            terminal.innerHTML += `> Frequency set to: ${value}<br>`;
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+        
+        function initiateConnection() {
+            const freq = document.getElementById('frequencySlider').value;
+            const terminal = document.getElementById('frequencyTerminal');
+            terminal.innerHTML += "> Initiating connection...<br>";
+            setTimeout(() => {
+                terminal.innerHTML += freq < 50 ? "> Connection: Human consciousness<br>" : "> Connection: Non-human entity<br>";
+                terminal.scrollTop = terminal.scrollHeight;
+            }, 2000);
+        }
+        
+        // ====== TRAVEL GATEWAY LOGIC ======
+        document.getElementById('travel-mode').addEventListener('change', function() {
+            const mode = this.value;
+            document.getElementById('time-fields').style.display = mode === 'time' ? 'block' : 'none';
+            document.getElementById('mars-fields').style.display = mode === 'mars' ? 'block' : 'none';
+        });
+        
+        document.getElementById('travel-submit').addEventListener('click', function() {
+            const mode = document.getElementById('travel-mode').value;
+            const responseBox = document.getElementById('travel-response');
+            responseBox.style.display = 'block';
+            responseBox.innerHTML = '<em>Verifying neural authentication...</em>';
+            
+            // Simulate CNB check
+            setTimeout(() => {
+                const isDavid = Math.random() > 0.7; // Simulate David Gomadza auth
+                if (mode === 'time') {
+                    const dep = document.getElementById('departure-year').value;
+                    const arr = document.getElementById('arrival-year').value;
+                    const dt = document.getElementById('exact-datetime').value || '2025-10-31T12:00';
+                    
+                    if (!isDavid && Math.abs(dep - arr) > 12) {
+                        responseBox.innerHTML = `
+                            <strong>⚠️ RESTRICTED TEMPORAL ACCESS</strong><br>
+                            Defaulting to 12 seconds in the past.<br>
+                            Extended travel requires David Gomadza authorization.
+                        `;
+                    } else {
+                        responseBox.innerHTML = `
+                            <strong>✅ TEMPORAL JUMP INITIATED</strong><br>
+                            Departure: ${dep}<br>
+                            Arrival: ${arr}<br>
+                            Exact UTC: ${dt}<br>
+                            <em>Neural control verified via CNB.</em>
+                        `;
+                    }
+                } else {
+                    const zone = document.getElementById('mars-zone').options[document.getElementById('mars-zone').selectedIndex].text;
+                    const date = document.getElementById('mars-date').value;
+                    const name = document.getElementById('passenger-name').value || 'Anonymous';
+                    
+                    responseBox.innerHTML = `
+                        <strong>🚀 MARS LAUNCH CONFIRMED</strong><br>
+                        Passenger: ${name}<br>
+                        Destination: ${zone}<br>
+                        Departure: ${date}<br>
+                        <em>Neural authentication successful.</em>
+                    `;
+                }
+            }, 1800);
+        });
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            logToCNB('CNB System initialized');
+            logToCNB('Calibration phrase: "My voice is my password"');
+            document.getElementById('resonancePointer').style.left = '50%';
+        });
+    </script>
+</body>
+</html>
+
